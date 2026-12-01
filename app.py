@@ -537,8 +537,8 @@ if st.session_state.companies_data:
     )
   with col_ticker:
     yf_ticker_input = st.text_input(
-        "טיקר ב-yfinance להשלמת סעיפים/יחסים (למשל FOX.TA)",
-        value="FOX.TA",
+        "טיקר ב-yfinance להשלמת סעיפים/יחסים",
+        value="",
     )
 
   clean_ticker = yf_ticker_input.strip() or None
