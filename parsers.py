@@ -308,6 +308,13 @@ XBRL_TO_USER_SCHEMA = {
             False,
         ),
         (
+            "עודפים",
+            ["RetainedEarnings", "RetainedEarningsAccumulatedDeficit"],
+            False,
+            False,
+            False,
+        ),
+        (
             "הון המיוחס לבעלי מניות החברה",
             ["EquityAttributableToOwnersOfParent"],
             False,
@@ -516,6 +523,7 @@ YF_LINE_MAPPING = {
         False,
     ),
     "commonstock": ("balance", "הון מניות נפרע", False),
+    "retainedearnings": ("balance", "עודפים", False),
     "stockholdersequity": ("balance", "הון המיוחס לבעלי מניות החברה", False),
     "totalequitygrossminorityinterest": ("balance", 'סה"כ הון עצמי', False),
     "totalstockholdersequity": ("balance", 'סה"כ הון עצמי', False),
