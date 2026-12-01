@@ -2,6 +2,7 @@ from io import BytesIO
 import json
 import re
 import zipfile
+from pathlib import Path
 from maya_client import MayaClient
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -531,10 +532,18 @@ if st.session_state.companies_data:
       st.session_state.companies_data = {}
       st.rerun()
   with col_ratios:
-    include_ratios = st.checkbox(
-        "הפק יחסים פיננסיים בתצוגה ובקובץ האקסל",
-        value=True,
-    )
+    ratio_toggle_col, ratio_help_col = st.columns([4, 2])
+    with ratio_toggle_col:
+      include_ratios = st.checkbox(
+          "הפק יחסים פיננסיים בתצוגה ובקובץ האקסל",
+          value=True,
+      )
+    with ratio_help_col:
+      with st.popover("הסבר על היחסים"):
+        ratios_guide = Path(__file__).with_name(
+            "financial-ratios.md"
+        ).read_text(encoding="utf-8")
+        st.markdown(ratios_guide)
   with col_ticker:
     yf_ticker_input = st.text_input(
         "טיקר ב-yfinance להשלמת סעיפים/יחסים",
