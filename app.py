@@ -26,6 +26,175 @@ st.set_page_config(
 st.markdown(
     """
 <style>
+:root {
+        color-scheme: dark;
+        --surface: #0D1726;
+        --surface-raised: #111F32;
+        --border: rgba(148, 180, 207, 0.18);
+        --text: #E5EEF7;
+        --muted: #91A4B8;
+        --accent: #55D6E8;
+    }
+    .stApp {
+        background:
+            radial-gradient(ellipse at 50% -18%, rgba(14, 116, 144, 0.20), transparent 46%),
+            linear-gradient(180deg, #08111E 0%, #0A1422 100%) !important;
+        color: var(--text);
+    }
+    .block-container {
+        max-width: 1440px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+    [data-testid="stHeader"] {
+        background: transparent;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: linear-gradient(145deg, rgba(17, 31, 50, 0.94), rgba(12, 23, 38, 0.96));
+        border: 1px solid var(--border) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 16px 42px rgba(0, 0, 0, 0.20);
+    }
+    h1, h2, h3, h4 {
+        color: #F1F7FC !important;
+        letter-spacing: -0.035em;
+    }
+    h1 {
+        font-size: clamp(2rem, 3vw, 2.8rem) !important;
+        font-weight: 720 !important;
+    }
+    .step-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 1.25rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .step-number {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        border: 1px solid rgba(85, 214, 232, 0.42);
+        border-radius: 14px;
+        background: linear-gradient(145deg, rgba(8, 145, 178, 0.24), rgba(37, 99, 235, 0.16));
+        color: #72E3F0;
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+    }
+    .step-kicker {
+        color: var(--accent);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        margin-bottom: 2px;
+    }
+    .step-title {
+        color: #F1F7FC;
+        font-size: 1.22rem;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    .step-description {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        margin-top: 3px;
+    }
+    .stCaption, [data-testid="stCaptionContainer"] {
+        color: var(--muted) !important;
+    }
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stMarkdownContainer"] p {
+        color: var(--text);
+    }
+    .stButton > button, .stLinkButton > a {
+        border: 1px solid rgba(125, 163, 194, 0.26);
+        border-radius: 11px;
+        background: rgba(19, 38, 59, 0.82);
+        color: #E5EEF7;
+        transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    }
+    .stButton > button:hover, .stLinkButton > a:hover {
+        border-color: rgba(85, 214, 232, 0.72);
+        background: rgba(22, 52, 75, 0.96);
+        color: #FFFFFF;
+        transform: translateY(-1px);
+    }
+    .stButton > button[kind="primary"], .stLinkButton > a[kind="primary"] {
+        border-color: transparent;
+        background: linear-gradient(105deg, #087E9B, #2458C8);
+        color: #FFFFFF;
+        font-weight: 650;
+    }
+    [data-testid="stPopover"] button {
+        border: 1px solid rgba(85, 214, 232, 0.34);
+        border-radius: 10px;
+        background: rgba(15, 42, 59, 0.78);
+        color: #A8EDF4;
+    }
+    [data-testid="stPopoverBody"],
+    [data-baseweb="popover"] {
+        border: 1px solid var(--border) !important;
+        border-radius: 14px !important;
+        background: #0D1726 !important;
+        color: var(--text) !important;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48) !important;
+    }
+    [data-testid="stPopoverBody"] h1,
+    [data-testid="stPopoverBody"] h2,
+    [data-testid="stPopoverBody"] h3,
+    [data-testid="stPopoverBody"] p,
+    [data-testid="stPopoverBody"] li {
+        color: var(--text) !important;
+    }
+    [data-testid="stPopoverBody"] table {
+        border-collapse: collapse;
+        background: #0D1929;
+        color: var(--text);
+    }
+    [data-testid="stPopoverBody"] th {
+        background: #142A40 !important;
+        color: #A8EDF4 !important;
+    }
+    [data-testid="stPopoverBody"] td {
+        background: #0D1929 !important;
+        color: var(--text) !important;
+        border-color: var(--border) !important;
+    }
+    [data-testid="stCode"] pre {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(7, 17, 30, 0.8);
+        color: #C4D8E9;
+    }
+    [data-testid="stTextInput"] input,
+    [data-testid="stTextArea"] textarea {
+        border: 1px solid rgba(125, 163, 194, 0.28);
+        border-radius: 11px;
+        background: rgba(7, 17, 30, 0.78);
+        color: var(--text);
+    }
+    [data-testid="stTextInput"] input:focus,
+    [data-testid="stTextArea"] textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px rgba(85, 214, 232, 0.32);
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        color: var(--muted);
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+        color: #72E3F0;
+    }
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        background-color: var(--accent);
+    }
+    hr {
+        border-color: var(--border);
+    }
 .ratio-cell {
         position: relative;
         cursor: help;
@@ -100,40 +269,57 @@ st.markdown(
         text-align: right !important;
     }
     .report-banner {
-        background-color: #7D8FA6;
+        background: linear-gradient(100deg, #123450, #0E6472);
         color: #FFFFFF;
         padding: 12px 20px;
         font-size: 22px;
         font-weight: 700;
         text-align: right;
-        border-radius: 6px 6px 0 0;
+        border: 1px solid #28546A;
+        border-radius: 12px 12px 0 0;
         margin-top: 12px;
     }
     table.fin-table {
         width: 100%;
         border-collapse: collapse;
         direction: rtl;
-        background-color: #FFFFFF;
-        color: #000000;
+        background-color: #0D1929;
+        color: #E5EEF7;
         font-size: 15px;
-        border: 1px solid #CBD5E1;
+        border: 1px solid #263A50;
     }
     table.fin-table th {
-        background-color: #244062;
+        background-color: #142A40;
         color: #FFFFFF;
         padding: 10px 16px;
         font-weight: bold;
+        border-bottom: 1px solid #35516A;
     }
     table.fin-table td {
         padding: 8px 16px;
+        border-bottom: 1px solid rgba(148, 180, 207, 0.10);
+    }
+    table.fin-table tbody tr:hover td {
+        background-color: rgba(85, 214, 232, 0.045);
     }
     .neg-num {
-        color: #C00000;
+        color: #FF8293;
     }
 </style>
 """,
     unsafe_allow_html=True,
 )
+
+
+def render_step_heading(number: str, title: str, description: str) -> None:
+  st.markdown(
+      f'<div class="step-heading">'
+      f'<div class="step-number">{number}</div>'
+      f'<div><div class="step-kicker">שלב {number}</div>'
+      f'<div class="step-title">{title}</div>'
+      f'<div class="step-description">{description}</div></div></div>',
+      unsafe_allow_html=True,
+  )
 
 
 def log_extra_tags_to_browser_console(company_name: str, extra_rows: list[dict]):
@@ -247,9 +433,9 @@ def render_table_html(title: str, rows: list[dict], years: list[str]):
     if grp and grp != last_group:
       last_group = grp
       html.append(
-          f'<tr><td colspan="{col_span}" style="background-color:#E2E8F0;'
-          ' color:#0F172A; font-weight:700; text-align:right;'
-          f' padding:8px 16px; border-top:2px solid #244062;">{grp}</td></tr>'
+          f'<tr><td colspan="{col_span}" style="background-color:#142A40;'
+          ' color:#9FEAF2; font-weight:700; text-align:right;'
+          f' padding:8px 16px; border-top:2px solid #2B6979;">{grp}</td></tr>'
       )
 
     weight = "700" if r["is_bold"] else "400"
@@ -267,7 +453,7 @@ def render_table_html(title: str, rows: list[dict], years: list[str]):
         f'<td style="text-align:right; font-weight:{weight};">{r["label"]}</td>'
     )
     html.append(
-        f'<td style="text-align:center; font-size:13px; color:#334155;">{r.get("source", "-")}</td>'
+        f'<td style="text-align:center; font-size:13px; color:#E5EEF7;">{r.get("source", "-")}</td>'
     )
     for y in years:
       v = fmt_val(r["values"].get(y), is_pct=is_pct)
@@ -406,178 +592,188 @@ if "xbrl_urls_queue" not in st.session_state:
   st.session_state.xbrl_urls_queue = []
 
 st.title("מחולל דוחות פיננסיים מאתר מאיה")
+st.caption("ממשק ממוקד לאיתור חברה, איסוף דוחות והפקת נתונים פיננסיים.")
 
-st.markdown("### שלב 1: איתור החברה ופתיחת עמוד הדוחות הכספיים במאיה")
-c1, c2, c3 = st.columns([2, 2, 1])
-with c1:
-  st.link_button(
-      "פתח את אתר מאיה לחיפוש חברה",
-      "https://maya.tase.co.il",
-      use_container_width=True,
+with st.container(border=True):
+  render_step_heading(
+      "01",
+      "איתור חברה",
+      "חפשו את החברה באתר מאיה ופתחו את עמוד הדוחות הכספיים שלה.",
   )
-with c2:
-  comp_id_input = st.text_input(
-      "מספר חברה במאיה/כתובת העמוד",
-      label_visibility="collapsed",
-  )
-with c3:
-  extracted_id = (
-      MayaClient.extract_id_from_url(comp_id_input) if comp_id_input else None
-  )
-  if extracted_id:
+  c1, c2, c3 = st.columns([2, 2, 1], vertical_alignment="bottom")
+  with c1:
     st.link_button(
-        f"פתח דוחות כספיים ({extracted_id})",
-        MayaClient.get_reports_page_url(extracted_id),
-        type="primary",
+        "פתח את אתר מאיה לחיפוש חברה",
+        "https://maya.tase.co.il",
         use_container_width=True,
     )
-  else:
-    st.button("פתח דוחות כספיים", disabled=True, use_container_width=True)
+  with c2:
+    comp_id_input = st.text_input("מספר חברה במאיה או כתובת עמוד החברה")
+  with c3:
+    extracted_id = (
+        MayaClient.extract_id_from_url(comp_id_input)
+        if comp_id_input
+        else None
+    )
+    if extracted_id:
+      st.link_button(
+          f"פתח דוחות כספיים ({extracted_id})",
+          MayaClient.get_reports_page_url(extracted_id),
+          type="primary",
+          use_container_width=True,
+      )
+    else:
+      st.button("פתח דוחות כספיים", disabled=True, use_container_width=True)
 
-st.divider()
-
-st.markdown(
-    "### שלב 2: הוספת כתובות XBRL לחילוץ (ניתן להוסיף מספר שנים וחברות יחד)"
-)
-st.caption(
-    "באתר מאיה יש ללחוץ על כפתור/אייקון ה-XBRL כדי להיכנס לקובץ, ולאחר"
-    " מכן להעתיק את כתובת ה-URL שלו ולהדביק כאן (קישור אחד או יותר, כל"
-    " קישור בשורה נפרדת, או להוסיף אחד-אחד לרשימה)."
-)
-
-col_input, col_add = st.columns([4, 1])
-with col_input:
-  bulk_urls_text = st.text_area(
-      "כתובות קובצי XBRL לחילוץ",
-      height=100,
-      label_visibility="collapsed",
+with st.container(border=True):
+  render_step_heading(
+      "02",
+      "הוספת דוחות XBRL",
+      "הדביקו קישור אחד או יותר כדי לחלץ דוחות של מספר שנים וחברות.",
   )
-with col_add:
-  if st.button("הוסף לרשימה", use_container_width=True):
-    lines = [u.strip() for u in bulk_urls_text.splitlines() if u.strip()]
-    added = 0
-    for u in lines:
-      if u not in st.session_state.xbrl_urls_queue:
-        st.session_state.xbrl_urls_queue.append(u)
-        added += 1
-    if added:
-      st.toast(f"נוספו {added} כתובות לרשימת החילוץ")
+  st.caption(
+      "באתר מאיה, פתחו את קובץ ה־XBRL דרך כפתור או אייקון XBRL והעתיקו"
+      " את כתובת הקובץ. אפשר להדביק כמה כתובות, אחת בכל שורה."
+  )
 
-  if st.session_state.xbrl_urls_queue:
-    if st.button("נקה רשימה", use_container_width=True):
-      st.session_state.xbrl_urls_queue = []
-      st.rerun()
+  col_input, col_add = st.columns([4, 1])
+  with col_input:
+    bulk_urls_text = st.text_area(
+        "קישורי קובצי XBRL",
+        height=120,
+        placeholder="הדביקו כאן קישור אחד או יותר, כל קישור בשורה נפרדת",
+    )
+  with col_add:
+    if st.button("הוסף לרשימה", use_container_width=True):
+      lines = [u.strip() for u in bulk_urls_text.splitlines() if u.strip()]
+      added = 0
+      for u in lines:
+        if u not in st.session_state.xbrl_urls_queue:
+          st.session_state.xbrl_urls_queue.append(u)
+          added += 1
+      if added:
+        st.toast(f"נוספו {added} כתובות לרשימת החילוץ")
 
-if st.session_state.xbrl_urls_queue:
-  st.markdown("**כתובות XBRL הממתינות לחילוץ:**")
-  for idx, u in enumerate(st.session_state.xbrl_urls_queue):
-    c_u, c_del = st.columns([9, 1])
-    with c_u:
-      st.code(u, language=None)
-    with c_del:
-      if st.button("הסר", key=f"del_url_{idx}", help="הסר מהרשימה"):
-        st.session_state.xbrl_urls_queue.pop(idx)
+    if st.session_state.xbrl_urls_queue:
+      if st.button("נקה רשימה", use_container_width=True):
+        st.session_state.xbrl_urls_queue = []
         st.rerun()
 
-  if st.button(
-      "חלץ ואחד את כל הדוחות ברשימה",
-      type="primary",
-      use_container_width=True,
-  ):
-    client = MayaClient()
-    progress_bar = st.progress(0)
-    total = len(st.session_state.xbrl_urls_queue)
+  if st.session_state.xbrl_urls_queue:
+    st.markdown("**כתובות שממתינות לחילוץ**")
+    for idx, u in enumerate(st.session_state.xbrl_urls_queue):
+      c_u, c_del = st.columns([9, 1])
+      with c_u:
+        st.code(u, language=None)
+      with c_del:
+        if st.button("הסר", key=f"del_url_{idx}", help="הסר מהרשימה"):
+          st.session_state.xbrl_urls_queue.pop(idx)
+          st.rerun()
 
-    for i, url in enumerate(st.session_state.xbrl_urls_queue):
-      with st.spinner(f"מושך ומפענח קובץ {i + 1} מתוך {total}..."):
-        xbrl_bytes = client.download_xbrl_from_url(url)
-        if not xbrl_bytes:
-          st.error(f"שגיאה במשיכת הקישור {url}: {client.last_error}")
-        else:
-          parsed = parse_xbrl_multi_year(xbrl_bytes)
-          if not parsed:
-            st.error(
-                f"הקובץ בקישור {url} אינו מכיל תגיות XBRL שנתיות תקינות."
-            )
+    if st.button(
+        "חלץ ואחד את כל הדוחות",
+        type="primary",
+        use_container_width=True,
+    ):
+      client = MayaClient()
+      progress_bar = st.progress(0)
+      total = len(st.session_state.xbrl_urls_queue)
+
+      for i, url in enumerate(st.session_state.xbrl_urls_queue):
+        with st.spinner(f"מושך ומפענח קובץ {i + 1} מתוך {total}..."):
+          xbrl_bytes = client.download_xbrl_from_url(url)
+          if not xbrl_bytes:
+            st.error(f"שגיאה במשיכת הקישור {url}: {client.last_error}")
           else:
-            g_key = parsed["group_key"]
-            c_name = parsed["company_name"]
-            if g_key not in st.session_state.companies_data:
-              st.session_state.companies_data[g_key] = {
-                  "name": c_name,
-                  "years": {},
-              }
-            elif st.session_state.companies_data[g_key]["name"].startswith(
-                "תאגיד "
-            ) and not c_name.startswith("תאגיד "):
-              st.session_state.companies_data[g_key]["name"] = c_name
+            parsed = parse_xbrl_multi_year(xbrl_bytes)
+            if not parsed:
+              st.error(
+                  f"הקובץ בקישור {url} אינו מכיל תגיות XBRL שנתיות תקינות."
+              )
+            else:
+              g_key = parsed["group_key"]
+              c_name = parsed["company_name"]
+              if g_key not in st.session_state.companies_data:
+                st.session_state.companies_data[g_key] = {
+                    "name": c_name,
+                    "years": {},
+                }
+              elif st.session_state.companies_data[g_key]["name"].startswith(
+                  "תאגיד "
+              ) and not c_name.startswith("תאגיד "):
+                st.session_state.companies_data[g_key]["name"] = c_name
 
-            st.session_state.companies_data[g_key]["years"].update(
-                parsed["years_data"]
-            )
-            years_str = ", ".join(
-                sorted(parsed["years_data"].keys(), reverse=True)
-            )
-            st.success(f"**{c_name}**: חולצו ואוחדו השנים `{years_str}`")
+              st.session_state.companies_data[g_key]["years"].update(
+                  parsed["years_data"]
+              )
+              years_str = ", ".join(
+                  sorted(parsed["years_data"].keys(), reverse=True)
+              )
+              st.success(f"**{c_name}**: חולצו ואוחדו השנים `{years_str}`")
 
-      progress_bar.progress((i + 1) / total)
+        progress_bar.progress((i + 1) / total)
 
 if st.session_state.companies_data:
-  st.divider()
-  st.markdown("### שלב 3: דוחות מאוחדים לפי חברה (מוכן להורדה לאקסל)")
+  with st.container(border=True):
+    render_step_heading(
+        "03",
+        "סקירה והורדת דוחות",
+        "בדקו את הנתונים שחולצו, בחרו אפשרויות השלמה והורידו את קובצי האקסל.",
+    )
 
-  col_reset, col_ratios, col_ticker = st.columns([1, 2, 2])
-  with col_reset:
-    if st.button("אפס תוצאות חילוץ"):
-      st.session_state.companies_data = {}
-      st.rerun()
-  with col_ratios:
-    ratio_toggle_col, ratio_help_col = st.columns([4, 2])
-    with ratio_toggle_col:
-      include_ratios = st.checkbox(
-          "הפק יחסים פיננסיים בתצוגה ובקובץ האקסל",
-          value=True,
+    col_reset, col_ratios, col_ticker = st.columns([1.2, 3, 2.4])
+    with col_reset:
+      if st.button("אפס תוצאות חילוץ", use_container_width=True):
+        st.session_state.companies_data = {}
+        st.rerun()
+    with col_ratios:
+      ratio_toggle_col, ratio_help_col = st.columns([4, 2])
+      with ratio_toggle_col:
+        include_ratios = st.checkbox(
+            "הפק יחסים פיננסיים בתצוגה ובקובץ האקסל",
+            value=True,
+        )
+      with ratio_help_col:
+        with st.popover("הסבר על היחסים"):
+          ratios_guide = Path(__file__).with_name(
+              "financial-ratios.md"
+          ).read_text(encoding="utf-8")
+          st.markdown(ratios_guide)
+    with col_ticker:
+      yf_ticker_input = st.text_input(
+          "טיקר ב-yfinance להשלמת סעיפים/יחסים",
+          value="",
+          placeholder="למשל: LUMI.TA",
       )
-    with ratio_help_col:
-      with st.popover("הסבר על היחסים"):
-        ratios_guide = Path(__file__).with_name(
-            "financial-ratios.md"
-        ).read_text(encoding="utf-8")
-        st.markdown(ratios_guide)
-  with col_ticker:
-    yf_ticker_input = st.text_input(
-        "טיקר ב-yfinance להשלמת סעיפים/יחסים",
-        value="",
+
+    clean_ticker = yf_ticker_input.strip() or None
+    yf_data = (
+        fetch_yfinance_full_data(clean_ticker)
+        if clean_ticker
+        else {
+            "prices": {},
+            "dividends": {},
+            "statements_by_year": {},
+            "debug_info": {},
+        }
     )
 
-  clean_ticker = yf_ticker_input.strip() or None
-  yf_data = (
-      fetch_yfinance_full_data(clean_ticker)
-      if clean_ticker
-      else {
-          "prices": {},
-          "dividends": {},
-          "statements_by_year": {},
-          "debug_info": {},
-      }
-  )
-
-  if clean_ticker:
-    dbg = yf_data.get("debug_info", {})
-    prices_yrs = ", ".join(sorted(yf_data.get("prices", {}).keys())) or "אין"
-    divs_yrs = ", ".join(sorted(yf_data.get("dividends", {}).keys())) or "אין"
-    stmts_yrs = (
-        ", ".join(sorted(yf_data.get("statements_by_year", {}).keys()))
-        or "אין"
-    )
-    yf_comp_lbl = dbg.get("company_name") or "לא ידוע"
-    st.info(
-        f"**סטטוס `yfinance` ({dbg.get('ticker', clean_ticker.upper())} —"
-        f" {yf_comp_lbl}):** מטבע: `{dbg.get('currency') or 'לא ידוע'}` |"
-        f" שנים עם מחיר: `{prices_yrs}` | שנים עם דיבידנד: `{divs_yrs}` |"
-        f" שנים עם סעיפי דוחות: `{stmts_yrs}`"
-        f" (`{dbg.get('statements_rows_found', 0)}` ערכים מופו)"
-    )
+    if clean_ticker:
+      dbg = yf_data.get("debug_info", {})
+      prices_yrs = ", ".join(sorted(yf_data.get("prices", {}).keys())) or "אין"
+      divs_yrs = ", ".join(sorted(yf_data.get("dividends", {}).keys())) or "אין"
+      stmts_yrs = (
+          ", ".join(sorted(yf_data.get("statements_by_year", {}).keys()))
+          or "אין"
+      )
+      yf_comp_lbl = dbg.get("company_name") or "לא ידוע"
+      st.info(
+          f"**סטטוס `yfinance` ({dbg.get('ticker', clean_ticker.upper())} —"
+          f" {yf_comp_lbl}):** מטבע: `{dbg.get('currency') or 'לא ידוע'}` |"
+          f" שנים עם מחיר: `{prices_yrs}` | שנים עם דיבידנד: `{divs_yrs}` |"
+          f" שנים עם סעיפי דוחות: `{stmts_yrs}`"
+          f" (`{dbg.get('statements_rows_found', 0)}` ערכים מופו)"
+      )
 
   all_excels = {}
   prepared_companies = {}
@@ -674,76 +870,85 @@ if st.session_state.companies_data:
     )
 
   for g_key, p_data in prepared_companies.items():
-    c_name = p_data["name"]
-    c_years = p_data["years"]
-    filled_by_sec = p_data["filled_by_sec"]
+    with st.container(border=True):
+        c_name = p_data["name"]
+        c_years = p_data["years"]
+        filled_by_sec = p_data["filled_by_sec"]
 
-    st.markdown(f"#### {c_name} | שנים מאוחדות: `{', '.join(c_years)}`")
+        st.markdown(f"#### {c_name} | שנים מאוחדות: `{', '.join(c_years)}`")
 
-    st.download_button(
-        label=f"הורד אקסל עבור {c_name}",
-        data=p_data["wb_bytes"],
-        file_name=p_data["file_name"],
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        key=f"dl_btn_{g_key}",
-    )
-
-    tab_titles = [
-        f"רווח והפסד ({c_name})",
-        f"מאזן ({c_name})",
-        f"תזרים מזומנים ({c_name})",
-    ]
-    if include_ratios:
-      tab_titles.append(f"יחסים פיננסיים ({c_name})")
-
-    tabs = st.tabs(tab_titles)
-    with tabs[0]:
-      render_table_html(
-          f"דוח רווח והפסד - {c_name}", p_data["inc_m"], c_years
-      )
-      st.caption(
-          "סעיפים שהושלמו מ-yfinance (עדיפות ל-XBRL): "
-          + (
-              ", ".join(filled_by_sec["income"])
-              if filled_by_sec.get("income")
-              else "אין"
-          )
-      )
-    with tabs[1]:
-      render_table_html(
-          f"דוח על המצב הכספי - {c_name}", p_data["bal_m"], c_years
-      )
-      st.caption(
-          "סעיפים שהושלמו מ-yfinance (עדיפות ל-XBRL): "
-          + (
-              ", ".join(filled_by_sec["balance"])
-              if filled_by_sec.get("balance")
-              else "אין"
-          )
-      )
-    with tabs[2]:
-      render_table_html(
-          f"דוח על תזרימי המזומנים - {c_name}", p_data["cf_m"], c_years
-      )
-      st.caption(
-          "סעיפים שהושלמו מ-yfinance (עדיפות ל-XBRL): "
-          + (
-              ", ".join(filled_by_sec["cashflow"])
-              if filled_by_sec.get("cashflow")
-              else "אין"
-          )
-      )
-    if include_ratios:
-      with tabs[3]:
-        render_table_html(
-            f"יחסים פיננסיים - {c_name}", p_data["ratios_m"], c_years
+        st.download_button(
+            label=f"הורד אקסל עבור {c_name}",
+            data=p_data["wb_bytes"],
+            file_name=p_data["file_name"],
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key=f"dl_btn_{g_key}",
         )
-        if clean_ticker and p_data["used_yf"]:
-          st.caption(
-              "מקור נתונים: עדיפות ראשונה לקבצי XBRL של מאיה; השלמות מ-"
-              f"`yfinance` ({clean_ticker.upper()})."
-          )
-        else:
-          st.caption("מקור נתונים: קבצי XBRL של מאיה בלבד.")
 
-    st.divider()
+        tab_titles = [
+            f"רווח והפסד ({c_name})",
+            f"מאזן ({c_name})",
+            f"תזרים מזומנים ({c_name})",
+        ]
+        if include_ratios:
+          tab_titles.append(f"יחסים פיננסיים ({c_name})")
+
+        tabs = st.tabs(tab_titles)
+        with tabs[0]:
+          render_table_html(
+              f"דוח רווח והפסד - {c_name}", p_data["inc_m"], c_years
+          )
+          st.caption(
+              "סעיפים שהושלמו מ-yfinance (עדיפות ל-XBRL): "
+              + (
+                  ", ".join(filled_by_sec["income"])
+                  if filled_by_sec.get("income")
+                  else "אין"
+              )
+          )
+        with tabs[1]:
+          render_table_html(
+              f"דוח על המצב הכספי - {c_name}", p_data["bal_m"], c_years
+          )
+          st.caption(
+              "סעיפים שהושלמו מ-yfinance (עדיפות ל-XBRL): "
+              + (
+                  ", ".join(filled_by_sec["balance"])
+                  if filled_by_sec.get("balance")
+                  else "אין"
+              )
+          )
+        with tabs[2]:
+          render_table_html(
+              f"דוח על תזרימי המזומנים - {c_name}", p_data["cf_m"], c_years
+          )
+          st.caption(
+              "סעיפים שהושלמו מ-yfinance (עדיפות ל-XBRL): "
+              + (
+                  ", ".join(filled_by_sec["cashflow"])
+                  if filled_by_sec.get("cashflow")
+                  else "אין"
+              )
+          )
+        if include_ratios:
+          with tabs[3]:
+            render_table_html(
+                f"יחסים פיננסיים - {c_name}", p_data["ratios_m"], c_years
+            )
+            if clean_ticker and p_data["used_yf"]:
+              st.caption(
+                  "מקור נתונים: עדיפות ראשונה לקבצי XBRL של מאיה; השלמות מ-"
+                  f"`yfinance` ({clean_ticker.upper()})."
+              )
+            else:
+              st.caption("מקור נתונים: קבצי XBRL של מאיה בלבד.")
+
+  st.divider()
+else:
+  with st.container(border=True):
+    render_step_heading(
+          "03",
+          "סקירה והורדת דוחות",
+          "השלב ייפתח לאחר חילוץ מוצלח של קובצי XBRL.",
+    )
+    st.caption("הוסיפו קובצי XBRL בשלב 2 כדי לראות כאן את הדוחות.")
