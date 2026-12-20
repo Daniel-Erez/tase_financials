@@ -1,0 +1,12 @@
+CAST.TA
+https://mayafiles.tase.co.il/xbrl/1728001-1729000/X1728277.xbrl
+https://mayafiles.tase.co.il/xbrl/1649001-1650000/X1649844.xbrl
+https://mayafiles.tase.co.il/xbrl/1581001-1582000/X1581072.xbrl
+https://mayafiles.tase.co.il/xbrl/1512001-1513000/X1512613.xbrl
+
+
+FOX.TA
+https://mayafiles.tase.co.il/xbrl/1512001-1513000/X1512961.xbrl
+https://mayafiles.tase.co.il/xbrl/1581001-1582000/X1581475.xbrl
+https://mayafiles.tase.co.il/xbrl/1654001-1655000/X1654283.xbrl
+https://mayafiles.tase.co.il/xbrl/1729001-1730000/X1729790.xbrl

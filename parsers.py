@@ -1434,11 +1434,18 @@ def compute_financial_ratios(
     inv = sec_bal.get("מלאי")
     cash = sec_bal.get("מזומנים ושווי מזומנים")
     curr_liab = sec_bal.get('סה"כ התחייבויות שוטפות')
+    noncurr_liab = sec_bal.get('סה"כ התחייבויות בלתי שוטפות')
+    liabilities = sec_bal.get('סה"כ התחייבויות')
     assets = sec_bal.get("סך הנכסים (המאזן)")
     equity = sec_bal.get('סה"כ הון עצמי')
     issued_cap = sec_bal.get("הון מניות נפרע")
+    short_term_debt = sec_bal.get("אשראי לזמן קצר וחלויות שוטפות")
+    long_term_debt = sec_bal.get('הלוואות ואג"ח לזמן ארוך')
+    receivables = sec_bal.get("לקוחות נטו")
+    payables = sec_bal.get("ספקים וזכאים")
 
     rev = sec_inc.get("מכירות נטו")
+    cost_sales = sec_inc.get("עלות המכירות")
     gp = sec_inc.get("רווח גולמי")
     op_prof = sec_inc.get("רווח תפעולי")
     other_inc = sec_inc.get("הכנסות (הוצאות) אחרות, נטו")
@@ -1460,18 +1467,27 @@ def compute_financial_ratios(
     if curr_assets is not None:
       quick_assets = curr_assets - (inv if inv is not None else 0.0)
 
+    debt_parts = [v for v in (short_term_debt, long_term_debt) if v is not None]
+    debt = sum(debt_parts) if debt_parts else None
+
     raw_by_year[y] = {
         "curr_assets": curr_assets,
         "curr_liab": curr_liab,
+        "noncurr_liab": noncurr_liab,
+        "liabilities": liabilities,
         "inv": inv,
+        "receivables": receivables,
+        "payables": payables,
         "quick_assets": quick_assets,
         "working_cap": working_cap,
         "assets": assets,
         "equity": equity,
         "issued_cap": issued_cap,
+        "debt": debt,
         "liquid_assets": cash,
         "ocf": ocf,
         "rev": rev,
+        "cost_sales": cost_sales,
         "gp": gp,
         "op_prof": op_prof,
         "op_prof_adj": op_prof_adj,
@@ -1488,9 +1504,42 @@ def compute_financial_ratios(
     prev_yr_lbl = years_sorted_asc[idx - 1] if idx > 0 else None
 
     avg_curr_liab = _avg_with_prev(cur["curr_liab"], prev.get("curr_liab"))
+    avg_noncurr_liab = _avg_with_prev(cur["noncurr_liab"], prev.get("noncurr_liab"))
+    avg_liabilities = _avg_with_prev(cur["liabilities"], prev.get("liabilities"))
     avg_assets = _avg_with_prev(cur["assets"], prev.get("assets"))
     avg_equity = _avg_with_prev(cur["equity"], prev.get("equity"))
     avg_issued_cap = _avg_with_prev(cur["issued_cap"], prev.get("issued_cap"))
+    avg_receivables = _avg_with_prev(cur["receivables"], prev.get("receivables"))
+    avg_inventory = _avg_with_prev(cur["inv"], prev.get("inv"))
+    avg_payables = _avg_with_prev(cur["payables"], prev.get("payables"))
+
+    purchases = None
+    if cur["cost_sales"] is not None and cur["inv"] is not None:
+      if prev.get("inv") is not None:
+        purchases = cur["cost_sales"] + cur["inv"] - prev["inv"]
+
+    receivable_turnover = _safe_div(cur["rev"], avg_receivables)
+    receivable_days = _safe_div(avg_receivables, cur["rev"])
+    if receivable_days is not None:
+      receivable_days *= 365
+
+    inventory_turnover = _safe_div(cur["cost_sales"], avg_inventory)
+    inventory_days = _safe_div(avg_inventory, cur["cost_sales"])
+    if inventory_days is not None:
+      inventory_days *= 365
+
+    payable_turnover = _safe_div(purchases, avg_payables)
+    payable_days = _safe_div(avg_payables, purchases)
+    if payable_days is not None:
+      payable_days *= 365
+
+    operating_cycle = None
+    if receivable_days is not None and inventory_days is not None:
+      operating_cycle = receivable_days + inventory_days
+
+    cash_cycle = None
+    if operating_cycle is not None and payable_days is not None:
+      cash_cycle = operating_cycle - payable_days
 
     eps_is_direct = cur["eps_direct"] is not None
     eps_val = cur["eps_direct"]
@@ -1748,6 +1797,191 @@ def compute_financial_ratios(
             "inputs": [
                 f"דיבידנד שנתי למניה ({y}): {_fmt_num_plain(div_ps)} [yfinance]",
                 f"מחיר מניה ({y}): {_fmt_num_plain(price)} [yfinance]",
+            ],
+        },
+        # --- קבוצה 3: יחסי מבנה ההון ---
+        {
+            "label": "יחס חוב להון עצמי",
+            "value": _safe_div(cur["debt"], cur["equity"]),
+            "source": "מחושב",
+            "is_bold": True,
+            "top_line": True,
+            "is_pct": False,
+            "group": "יחסי מבנה ההון",
+            "formula": "חוב פיננסי / הון עצמי",
+            "inputs": [
+                f'חוב פיננסי: {_fmt_num_plain(cur["debt"])} [אשראי וחלויות שוטפות + הלוואות ואג״ח לזמן ארוך]',
+                f'הון עצמי: {_fmt_num_plain(cur["equity"])} [דוח מאזן]',
+            ],
+        },
+        {
+            "label": "יחס התחייבויות להון עצמי",
+            "value": _safe_div(cur["liabilities"], cur["equity"]),
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי מבנה ההון",
+            "formula": "סה״כ התחייבויות / הון עצמי",
+            "inputs": [
+                f'סך התחייבויות: {_fmt_num_plain(cur["liabilities"])} [דוח מאזן]',
+                f'הון עצמי: {_fmt_num_plain(cur["equity"])} [דוח מאזן]',
+            ],
+        },
+        {
+            "label": "יחס חוב לסך הנכסים",
+            "value": _safe_div(cur["debt"], cur["assets"]),
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": True,
+            "group": "יחסי מבנה ההון",
+            "formula": "(חוב פיננסי / סך הנכסים) × 100%",
+            "inputs": [
+                f'חוב פיננסי: {_fmt_num_plain(cur["debt"])} [דוח מאזן]',
+                f'סך הנכסים: {_fmt_num_plain(cur["assets"])} [דוח מאזן]',
+            ],
+        },
+        {
+            "label": "יחס התחייבויות לסך הנכסים",
+            "value": _safe_div(cur["liabilities"], cur["assets"]),
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": True,
+            "group": "יחסי מבנה ההון",
+            "formula": "(סה״כ התחייבויות / סך הנכסים) × 100%",
+            "inputs": [
+                f'סך התחייבויות: {_fmt_num_plain(cur["liabilities"])} [דוח מאזן]',
+                f'סך הנכסים: {_fmt_num_plain(cur["assets"])} [דוח מאזן]',
+            ],
+        },
+        {
+            "label": "יחס הון עצמי לסך הנכסים",
+            "value": _safe_div(cur["equity"], cur["assets"]),
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": True,
+            "group": "יחסי מבנה ההון",
+            "formula": "(הון עצמי / סך הנכסים) × 100%",
+            "inputs": [
+                f'הון עצמי: {_fmt_num_plain(cur["equity"])} [דוח מאזן]',
+                f'סך הנכסים: {_fmt_num_plain(cur["assets"])} [דוח מאזן]',
+            ],
+        },
+        # --- קבוצה 4: יעילות תפעולית ---
+        {
+            "label": "מחזור לקוחות",
+            "value": receivable_turnover,
+            "source": "מחושב",
+            "is_bold": True,
+            "top_line": True,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "מכירות נטו / ממוצע יתרת לקוחות",
+            "inputs": [
+                f'מכירות נטו: {_fmt_num_plain(cur["rev"])} [דוח רווח והפסד]',
+                avg_detail("לקוחות נטו", cur["receivables"], prev.get("receivables"), avg_receivables, "מאזן"),
+            ],
+        },
+        {
+            "label": "ימי לקוחות",
+            "value": receivable_days,
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "(ממוצע יתרת לקוחות / מכירות נטו) × 365",
+            "inputs": [
+                avg_detail("לקוחות נטו", cur["receivables"], prev.get("receivables"), avg_receivables, "מאזן"),
+                f'מכירות נטו: {_fmt_num_plain(cur["rev"])} [דוח רווח והפסד]',
+            ],
+        },
+        {
+            "label": "מחזור מלאי",
+            "value": inventory_turnover,
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "עלות המכירות / ממוצע מלאי",
+            "inputs": [
+                f'עלות המכירות: {_fmt_num_plain(cur["cost_sales"])} [דוח רווח והפסד]',
+                avg_detail("מלאי", cur["inv"], prev.get("inv"), avg_inventory, "מאזן"),
+            ],
+        },
+        {
+            "label": "ימי מלאי",
+            "value": inventory_days,
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "(ממוצע מלאי / עלות המכירות) × 365",
+            "inputs": [
+                avg_detail("מלאי", cur["inv"], prev.get("inv"), avg_inventory, "מאזן"),
+                f'עלות המכירות: {_fmt_num_plain(cur["cost_sales"])} [דוח רווח והפסד]',
+            ],
+        },
+        {
+            "label": "מחזור ספקים",
+            "value": payable_turnover,
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "רכישות / ממוצע יתרת ספקים",
+            "inputs": [
+                f'רכישות משוערכות: {_fmt_num_plain(purchases)} [עלות מכירות + מלאי סוף שנה - מלאי תחילת שנה]',
+                avg_detail("ספקים וזכאים", cur["payables"], prev.get("payables"), avg_payables, "מאזן"),
+            ],
+        },
+        {
+            "label": "ימי ספקים",
+            "value": payable_days,
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "(ממוצע יתרת ספקים / רכישות) × 365",
+            "inputs": [
+                avg_detail("ספקים וזכאים", cur["payables"], prev.get("payables"), avg_payables, "מאזן"),
+                f'רכישות משוערכות: {_fmt_num_plain(purchases)} [עלות מכירות + מלאי סוף שנה - מלאי תחילת שנה]',
+            ],
+        },
+        {
+            "label": "מחזור תפעולי",
+            "value": operating_cycle,
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "ימי לקוחות + ימי מלאי",
+            "inputs": [
+                f"ימי לקוחות: {_fmt_num_plain(receivable_days)}",
+                f"ימי מלאי: {_fmt_num_plain(inventory_days)}",
+            ],
+        },
+        {
+            "label": "מחזור מזומנים",
+            "value": cash_cycle,
+            "source": "מחושב",
+            "is_bold": False,
+            "top_line": False,
+            "is_pct": False,
+            "group": "יחסי יעילות תפעולית",
+            "formula": "ימי מלאי + ימי לקוחות - ימי ספקים",
+            "inputs": [
+                f"ימי מלאי: {_fmt_num_plain(inventory_days)}",
+                f"ימי לקוחות: {_fmt_num_plain(receivable_days)}",
+                f"ימי ספקים: {_fmt_num_plain(payable_days)}",
             ],
         },
     ]
